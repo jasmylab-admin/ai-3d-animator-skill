@@ -61,7 +61,7 @@ for v in verts:
     bm.verts.new(v)
 bm.verts.ensure_lookup_table()
 bm.faces.new(bm.verts)
-bm.to_mesh(mesh); bm.free_mesh()
+bm.to_mesh(mesh); bm.free()
 body.data = mesh
 sol = body.modifiers.new('Solidify', 'SOLIDIFY'); sol.thickness = 0.72; sol.offset = 0
 bev = body.modifiers.new('Bevel', 'BEVEL'); bev.width = 0.055; bev.segments = 4
@@ -164,7 +164,7 @@ def keys(o, data, interp='BEZIER', cycles=True):
             o.keyframe_insert(path, frame=f)
     if cycles and o.animation_data:
         for fc in o.animation_data.action.fcurves:
-            m = fc.modifiers.new('CYCLES'); m.mode = 'REPEAT_AFTER'; m.frame_end = FRAME_END - 1
+            m = fc.modifiers.new('CYCLES'); m.mode_after = 'REPEAT'; m.frame_end = FRAME_END - 1
             for k in fc.keyframe_points: k.interpolation = interp
 
 if MODE == 'showroom':

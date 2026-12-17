@@ -128,7 +128,7 @@ for fc in cat.animation_data.action.fcurves:
     for k in fc.keyframe_points:
         k.interpolation = 'BEZIER'
         if abs(k.co[0] - sec_to_frame(2.45)) < 2: k.interpolation = 'BACK'
-    m = fc.modifiers.new('CYCLES'); m.mode = 'REPEAT_AFTER'; m.frame_end = FRAME_END - 1
+    m = fc.modifiers.new('CYCLES'); m.mode_after = 'REPEAT'; m.frame_end = FRAME_END - 1
 
 # tail sine — keys + cycles
 for i, t in enumerate(tail):
@@ -139,7 +139,7 @@ for i, t in enumerate(tail):
                       0.30 + i * 0.032 + 0.03 * math.sin(ph))
         t.keyframe_insert('location', frame=f)
     for fc in t.animation_data.action.fcurves:
-        m = fc.modifiers.new('CYCLES'); m.mode = 'REPEAT_AFTER'; m.frame_end = FRAME_END - 1
+        m = fc.modifiers.new('CYCLES'); m.mode_after = 'REPEAT'; m.frame_end = FRAME_END - 1
         for k in fc.keyframe_points: k.interpolation = 'SINE'
 
 # blink
@@ -150,7 +150,7 @@ for i, f in enumerate([sec_to_frame(1.8), sec_to_frame(1.9), sec_to_frame(2.0)])
         eye.keyframe_insert('scale', frame=f)
 for s in (-1, 1):
     for fc in bpy.data.objects[f'eye_{s}'].animation_data.action.fcurves:
-        m = fc.modifiers.new('CYCLES'); m.mode = 'REPEAT_AFTER'; m.frame_end = FRAME_END - 1
+        m = fc.modifiers.new('CYCLES'); m.mode_after = 'REPEAT'; m.frame_end = FRAME_END - 1
 
 # ── render ───────────────────────────────────────────────────────────────────
 w, h = ARGS['res'].split('x')

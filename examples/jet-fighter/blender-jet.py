@@ -122,7 +122,7 @@ for o in bpy.context.scene.objects:
 # clouds (far outside the flight circle)
 for i, (x, y, z, s) in enumerate([(-15, 3.5, -6, 1.7), (16, 5, -4, 2.3), (-12, 5.5, 11, 1.4), (14, 2, 12, 1.2), (1, 7.5, -16, 2.8)]):
     for j, (dx, dy, r) in enumerate([(0, 0, 0.8), (0.8, 0, 0.6), (-0.8, 0, 0.62)]):
-        bpy.ops.mesh.primitive_icosphere_add(subdivisions=1, radius=r * s, location=(x + dx * s, y, z + dy))
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=r * s, location=(x + dx * s, y, z + dy))
         c = bpy.context.object; c.name = f'cloud_{i}_{j}'
         c.data.materials.append(M_CLOUD)
 
@@ -171,7 +171,7 @@ for i, fl in enumerate(flames):
         fl.scale = (1, s, 1)
         fl.keyframe_insert('scale', frame=1 + int(j * FRAME_END / 4))
     for fc in fl.animation_data.action.fcurves:
-        m = fc.modifiers.new('CYCLES'); m.mode = 'REPEAT_AFTER'; m.frame_end = FRAME_END - 1
+        m = fc.modifiers.new('CYCLES'); m.mode_after = 'REPEAT'; m.frame_end = FRAME_END - 1
         for k in fc.keyframe_points: k.interpolation = 'SINE'
 
 # ── render settings ──────────────────────────────────────────────────────────

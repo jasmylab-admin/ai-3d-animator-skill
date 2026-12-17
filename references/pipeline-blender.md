@@ -172,7 +172,7 @@ S.cycles.device = 'CPU'                 # safe headless default; switch to 'GPU'
 S.cycles.samples = a.samples            # 64 draft / 96–128 delivery / 256 glass+product
 S.cycles.use_denoising = True
 S.render.resolution_x, S.render.resolution_y = W, H
-S.render.fps = a.fps; S.render.frame_start = 0; S.render.frame_end = int(a.secs * a.fps)
+S.render.fps = a.fps; S.frame_start = 0; S.frame_end = int(a.secs * a.fps)
 
 vt = S.view_settings
 vt.view_transform = 'AgX' if 'AgX' in {v.identifier for v in vt.bl_rna.properties['view_transform'].enum_items} else 'Filmic'

@@ -161,7 +161,7 @@ def key_rot(obj, frame, euler, interp='BEZIER', easing='AUTO'):
 def loop_modifiers(obj):
     for fc in obj.animation_data.action.fcurves:
         m = fc.modifiers.new('CYCLES')
-        m.mode = 'REPEAT_AFTER'
+        m.mode_after = 'REPEAT'
         m.frame_end = FRAME_END - 1
 
 def key_scale(obj, frame, s, easing='AUTO'):

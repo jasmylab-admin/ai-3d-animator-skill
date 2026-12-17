@@ -144,7 +144,7 @@ def key_rot(o, f, eul, interp='BEZIER'):
 
 def cycles(o):
     for fc in o.animation_data.action.fcurves:
-        m = fc.modifiers.new('CYCLES'); m.mode = 'REPEAT_AFTER'; m.frame_end = FRAME_END - 1
+        m = fc.modifiers.new('CYCLES'); m.mode_after = 'REPEAT'; m.frame_end = FRAME_END - 1
 
 if MODE == 'patrol':
     cadence, n = 3, 24

@@ -49,6 +49,15 @@ def srgb(hexstr):
 
 # ── 2 · Clean deterministic scene ───────────────────────────────────────────
 bpy.ops.wm.read_factory_settings(use_empty=True)
+
+def add_capsule(radius, depth, location):
+    """A capsule (Blender has no capsule primitive): a UV sphere whose two halves are moved apart by `depth`."""
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=radius, segments=24, ring_count=12, location=location)
+    ob = bpy.context.active_object
+    for v in ob.data.vertices:
+        v.co.z += depth / 2 if v.co.z > 0 else -depth / 2
+    return ob
+
 S = bpy.context.scene
 
 
@@ -118,7 +127,7 @@ for (mx, my, r) in [(-3.4, 1.4, 1.5), (2.9, -2.5, 1.2), (3.6, 2.2, 0.9)]:
     apply(m, mat_puffy('mound', '#A5D8C3'))
 
 # tree: capsule trunk + blob canopy
-bpy.ops.mesh.primitive_capsule_add(radius=0.18, depth=1.0, location=(-4.6, -2.6, 0.7))
+add_capsule(radius=0.18, depth=1.0, location=(-4.6, -2.6, 0.7))
 trunk = bpy.context.active_object
 bpy.ops.object.shade_smooth()
 apply(trunk, mat_puffy('trunk', '#B08968'))
@@ -239,8 +248,8 @@ S.render.resolution_x = W
 S.render.resolution_y = H
 S.render.resolution_percentage = 100
 S.render.fps = FPS
-S.render.frame_start = 0
-S.render.frame_end = END
+S.frame_start = 0
+S.frame_end = END
 
 vt = S.view_settings
 names = {v.identifier for v in vt.bl_rna.properties['view_transform'].enum_items}
