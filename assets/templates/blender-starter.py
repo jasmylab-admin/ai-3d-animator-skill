@@ -23,6 +23,25 @@ import sys
 
 import bpy
 
+
+def anim_fcurves(obj):
+    """F-curves of obj's action. Blender 5 removed Action.fcurves (layered actions),
+    so read them through the action slot there; Blender 3.x/4.x still have action.fcurves."""
+    ad = obj.animation_data
+    if ad is None or ad.action is None:
+        return []
+    act = ad.action
+    if hasattr(act, 'fcurves'):                       # Blender 3.x / 4.x
+        return list(act.fcurves)
+    from bpy_extras import anim_utils                 # Blender 4.4+ (layered actions)
+    cb = anim_utils.action_get_channelbag_for_slot(act, ad.action_slot)
+    return list(cb.fcurves) if cb else []
+
+
+def find_fcurve(obj, data_path, index=0):
+    return next((fc for fc in anim_fcurves(obj) if fc.data_path == data_path and fc.array_index == index), None)
+
+
 # ── 1 · CLI spec (intake-driven — never hardcode user requirements) ─────────
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 p = argparse.ArgumentParser()
@@ -227,13 +246,13 @@ blob.location = (0, 0, R);            k(blob, 'location', END)
 blob.scale = (1, 1, 1);               k(blob, 'scale', END)
 
 # easing pass: natural S-curves (explicit overshoot keys do the "magic easing")
-for fc in blob.animation_data.action.fcurves:
+for fc in anim_fcurves(blob):
     for kp in fc.keyframe_points:
         kp.interpolation = 'BEZIER'
         kp.handle_left_type = kp.handle_right_type = 'AUTO_CLAMPED'
 
 # breathing: organic micro-motion on top of the keys (loop-safe noise modifier)
-fz = blob.animation_data.action.fcurves.find('scale', index=2)
+fz = find_fcurve(blob, 'scale', 2)
 if fz:
     n = fz.modifiers.new('NOISE')
     n.strength = 0.012
@@ -266,6 +285,8 @@ if a.still >= 0:                                   # lookdev: one frame, PNG
     print(f'[pro-3d-animator] lookdev frame {a.still} → {a.out}_still*.png')
 else:                                              # full animation → MP4 (silent; add sound in post)
     img = S.render.image_settings
+    if hasattr(img, 'media_type'):                 # Blender 5: pick video before FFMPEG
+        img.media_type = 'VIDEO'
     img.file_format = 'FFMPEG'
     img.color_mode = 'RGB'
     ff = S.render.ffmpeg
